@@ -3,7 +3,7 @@ import { badgePoint, MarkView } from '../../components/FormSvg';
 import { fakeValue } from '../../forms/fake';
 import { markScale, marksFor } from '../../forms/render';
 import { Box, FieldDef, FormDefinition, FormPage, pageIndex, Point } from '../../forms/types';
-import { boxFrom, marksOf, moveTarget, round, roundPt, sameTarget, setMark, setSlot, slotsOf, Target } from './geometry';
+import { boxFrom, fitToArea, marksOf, moveTarget, round, roundPt, sameTarget, setMark, setSlot, slotsOf, Target } from './geometry';
 
 // ─────────────────────────────────────────────────────────────
 // 원본 서식 이미지 위에서 칸을 드래그로 지정하는 곳
@@ -138,7 +138,7 @@ export default function Canvas({ def, page, imageHref, zoom, selectedId, target,
     if (!b || b.w < 6 || b.h < 6) return;
     if (tool.type === 'newField') onCreateField(b);
     if (tool.type === 'drawSlot') {
-      onField(tool.fieldId, (f) => (tool.slot === 'area' ? { ...f, area: b } : { ...f, input: setSlot(f.input, tool.slot, b) }));
+      onField(tool.fieldId, (f) => (tool.slot === 'area' ? fitToArea(f, b) : { ...f, input: setSlot(f.input, tool.slot, b) }));
       onSelect(tool.fieldId, tool.slot === 'area' ? { kind: 'area' } : { kind: 'slot', slot: tool.slot });
     }
     onToolDone();

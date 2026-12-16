@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LoaderCircle, LogOut } from 'lucide-react';
 import { adminApi, ApiError, Me } from './api';
 import EditorPage from './editor/EditorPage';
@@ -21,9 +21,22 @@ const parseRoute = (hash: string): Route => {
 export default function AdminApp() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
+  /** 편집기에 저장하지 않은 수정이 있으면 나가기 전에 묻는다 (false면 머문다) */
+  const leaveGuard = useRef<(() => boolean) | null>(null);
+  const setLeaveGuard = useCallback((g: (() => boolean) | null) => { leaveGuard.current = g; }, []);
+  const lastUrl = useRef(location.href);
 
   useEffect(() => {
-    const onHash = () => setRoute(parseRoute(location.hash));
+    // 「← 목록」·제목 링크·브라우저 뒤로가기 모두 주소(#)가 바뀌어 여기로 온다
+    const onHash = () => {
+      if (leaveGuard.current && !leaveGuard.current()) {
+        // hashchange 없이 주소만 되돌린다. replace가 아니라 push라야 다시 뒤로가기를 눌러도 또 묻는다
+        history.pushState(null, '', lastUrl.current);
+        return;
+      }
+      lastUrl.current = location.href;
+      setRoute(parseRoute(location.hash));
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -46,6 +59,7 @@ export default function AdminApp() {
   if (me === null) return <LoginPage onLoggedIn={refreshMe} />;
 
   const logout = async () => {
+    if (leaveGuard.current && !leaveGuard.current()) return;
     await adminApi.logout().catch(() => undefined);
     setMe(null);
   };
@@ -66,7 +80,7 @@ export default function AdminApp() {
       {route.name === 'list' ? (
         <FormListPage me={me} onAuthLost={onAuthLost} />
       ) : (
-        <EditorPage key={route.id} id={route.id} me={me} onAuthLost={onAuthLost} />
+        <EditorPage key={route.id} id={route.id} me={me} onAuthLost={onAuthLost} setLeaveGuard={setLeaveGuard} />
       )}
     </div>
   );

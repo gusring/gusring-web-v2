@@ -80,6 +80,19 @@ export function moveField(f: FieldDef, dx: number, dy: number): FieldDef {
   return { ...f, area: moveBox(f.area, dx, dy), input, ...(f.badgeAt && { badgeAt: movePt(f.badgeAt, dx, dy) }) };
 }
 
+/** 칸 영역을 새로 그리면 그 안의 값 상자·○✓ 위치·번호도 같은 비율로 새 영역에 옮긴다 */
+export function fitToArea(f: FieldDef, area: Box): FieldDef {
+  const a = f.area;
+  const sx = a.w > 0 ? area.w / a.w : 1;
+  const sy = a.h > 0 ? area.h / a.h : 1;
+  const pt = (p: Point): Point => roundPt({ x: area.x + (p.x - a.x) * sx, y: area.y + (p.y - a.y) * sy });
+  const bx = (b: Box): Box => ({ ...round({ ...b, x: area.x + (b.x - a.x) * sx, y: area.y + (b.y - a.y) * sy, w: Math.max(4, b.w * sx), h: Math.max(4, b.h * sy) }), ...(b.align && { align: b.align }) });
+  let input = f.input;
+  for (const s of slotsOf(input)) input = setSlot(input, s.id, bx(s.box));
+  for (const o of marksOf(input)) input = setMark(input, o.value, pt(o.mark));
+  return { ...f, area, input, ...(f.badgeAt && { badgeAt: pt(f.badgeAt) }) };
+}
+
 /** 고른 조각만 옮긴다 (영역이면 칸 전체) */
 export function moveTarget(f: FieldDef, t: Target, dx: number, dy: number, badgeFallback: Point): FieldDef {
   switch (t.kind) {
