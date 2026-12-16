@@ -67,9 +67,9 @@ export default function AdminApp() {
 
   return (
     // 화면 높이에 고정하고 안에서 스크롤 (편집기의 칸 목록·검사 칸이 화면 안에 머물게)
-    <div className="h-screen bg-gray-50 text-gray-900 flex overflow-hidden">
+    <div className="h-screen bg-gray-50 text-gray-900 flex flex-col md:flex-row overflow-hidden">
       <AdminSidebar me={me} compact={route.name === 'edit'} onLogout={() => void logout()} />
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {route.name === 'list' ? (
           <FormListPage me={me} onAuthLost={onAuthLost} />
         ) : (
