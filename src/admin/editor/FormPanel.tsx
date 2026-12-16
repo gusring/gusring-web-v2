@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import { categories } from '../../forms/categories';
 import { CATEGORY_KEYS, CategoryKey, DefinitionPage, FieldDef, FormDefinition } from '../../forms/types';
 import { adminApi, errorText } from '../api';
-import { emptyL, uniqueId } from './geometry';
 import { JsonEditor, LEditor, Num, Row } from './inputs';
 
 /** 칸의 쪽 번호 바꾸기 (1쪽이면 page를 뺀다) */
@@ -13,7 +12,7 @@ const withPage = (f: FieldDef, page: number): FieldDef => {
   return page > 1 ? { ...rest, page } : rest;
 };
 
-// 칸을 고르지 않았을 때 — 서식 전체 정보(주소 이름·번호·제목·설명·분류·섹션·쪽 이미지)
+// 칸을 고르지 않았을 때 — 서식 전체 정보(주소 이름·번호·제목·설명·분류·쪽 이미지)
 
 interface Props {
   def: FormDefinition;
@@ -22,7 +21,7 @@ interface Props {
   onDef: (update: (d: FormDefinition) => FormDefinition, coalesce?: string) => void;
   /** 쪽 이미지를 바꿨을 때 그 쪽을 보여 준다 */
   onShowPage: (page: number) => void;
-  /** 주소 이름·번호·섹션 id·여백 x·preset까지 보이기 */
+  /** 주소 이름·번호·여백 x·preset까지 보이기 */
   advanced: boolean;
 }
 
@@ -150,51 +149,6 @@ export default function FormPanel({ def, meta, onMeta, onDef, onShowPage, advanc
         </button>
         <input ref={fileRef} type="file" accept="image/png" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
         {error && <p role="alert" className="text-[12px] font-semibold text-red-600">{error}</p>}
-      </section>
-
-      <section className="space-y-2 border-t border-gray-100 pt-3">
-        <h3 className="font-bold text-[13px]">섹션 (칸 묶음 — 이용자 화면 「전체 항목」의 제목)</h3>
-        {def.sections.map((s, i) => (
-          <div key={i} className="rounded-lg border border-gray-200 p-2 space-y-1.5">
-            <div className="flex gap-1.5 items-center">
-              {advanced && <input
-                className="admin-input-sm font-mono !w-32"
-                defaultValue={s.id}
-                key={s.id}
-                onBlur={(e) => {
-                  const id = e.target.value.trim();
-                  if (!id || id === s.id) return;
-                  if (def.sections.some((x) => x.id === id)) return window.alert('이미 있는 섹션 id입니다.');
-                  onDef((d) => ({
-                    ...d,
-                    sections: d.sections.map((x, j) => (j === i ? { ...x, id } : x)),
-                    fields: d.fields.map((f) => (f.section === s.id ? { ...f, section: id } : f)),
-                  }));
-                }}
-              />}
-              <span className="text-[11px] text-hint">칸 {def.fields.filter((f) => f.section === s.id).length}개</span>
-              <button
-                type="button"
-                className="admin-icon-btn text-red-600 ml-auto"
-                disabled={def.sections.length === 1}
-                onClick={() => {
-                  if (def.fields.some((f) => f.section === s.id)) return window.alert('이 섹션을 쓰는 칸이 있어 지울 수 없습니다.');
-                  onDef((d) => ({ ...d, sections: d.sections.filter((_, j) => j !== i) }));
-                }}
-              >
-                <Trash2 size={13} />
-              </button>
-            </div>
-            <LEditor label="" value={s.label} onChange={(l) => onDef((d) => ({ ...d, sections: d.sections.map((x, j) => (j === i ? { ...x, label: l } : x)) }), `sec-${s.id}`)} />
-          </div>
-        ))}
-        <button
-          type="button"
-          className="h-7 px-2 rounded-md bg-gray-100 text-[11px] font-bold inline-flex items-center gap-1"
-          onClick={() => onDef((d) => ({ ...d, sections: [...d.sections, { id: uniqueId('section', new Set(d.sections.map((s) => s.id))), label: emptyL() }] }))}
-        >
-          <Plus size={12} /> 섹션 더하기
-        </button>
       </section>
 
       {advanced && <section className="border-t border-gray-100 pt-3">
