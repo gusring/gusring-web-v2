@@ -31,7 +31,7 @@ const isTyping = (el: EventTarget | null) => el instanceof HTMLElement && (el.is
 const ADVANCED_KEY = 'gusring-admin:advanced';
 const KIND_NAMES: Record<string, string> = { text: '글자', date: '날짜', datetime: '날짜·시각', choice: '선택', country: '국가', idnum: '번호' };
 
-export default function EditorPage({ id, me, onAuthLost }: { id: string; me: Me; onAuthLost: () => void }) {
+export default function EditorPage({ id, me, onAuthLost, setLeaveGuard }: { id: string; me: Me; onAuthLost: () => void; setLeaveGuard: (g: (() => boolean) | null) => void }) {
   const [loaded, setLoaded] = useState<AdminForm | null>(null);
   const [loadError, setLoadError] = useState('');
   const hist = useHistory<Doc | null>(null);
@@ -85,13 +85,17 @@ export default function EditorPage({ id, me, onAuthLost }: { id: string; me: Me;
   const dirty = !!doc && JSON.stringify(doc) !== savedJson;
   const def = doc?.def;
 
-  // 저장하지 않은 수정이 있으면 창을 닫을 때 묻는다
+  // 저장하지 않은 수정이 있으면 창을 닫을 때, 그리고 목록·뒤로가기·로그아웃으로 나갈 때 묻는다
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+    setLeaveGuard(() => window.confirm('저장하지 않은 수정이 있습니다. 나가면 사라집니다. 그래도 나갈까요?'));
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      setLeaveGuard(null);
+    };
+  }, [dirty, setLeaveGuard]);
 
   // 쪽 폭을 화면에 맞춘다
   const fit = useCallback(() => {
