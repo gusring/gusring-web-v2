@@ -43,7 +43,7 @@ export default function FormListPage({ me, onAuthLost }: { me: Me; onAuthLost: (
 
   return (
     <main className="flex-1 min-h-0 overflow-auto">
-      <div className="p-6 max-w-6xl w-full mx-auto space-y-4">
+      <div className="p-4 md:p-6 max-w-6xl w-full mx-auto space-y-4">
       <div className="flex items-center gap-3">
         <h1 className="font-black text-xl">서식 {forms ? `(${forms.length})` : ''}</h1>
         <button onClick={() => setCreating({})} className="ml-auto h-9 px-3 rounded-lg bg-brand text-brand-950 font-bold text-[13px] flex items-center gap-1.5">
@@ -52,8 +52,9 @@ export default function FormListPage({ me, onAuthLost }: { me: Me; onAuthLost: (
       </div>
       {error && <p role="alert" className="text-[13px] font-semibold text-red-600">{error}</p>}
 
-      <div className="bg-white rounded-xl shadow-card overflow-hidden">
-        <table className="w-full text-[13px]">
+      {/* 좁은 화면에서는 글자가 한 자씩 꺾이지 않게 표를 가로로 밀어 본다 */}
+      <div className="bg-white rounded-xl shadow-card overflow-x-auto">
+        <table className="w-full min-w-[720px] text-[13px]">
           <thead className="bg-gray-50 text-sub text-left">
             <tr>
               <th className="px-3 py-2 w-14">번호</th>
