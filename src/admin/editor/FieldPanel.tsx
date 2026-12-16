@@ -61,13 +61,7 @@ export default function FieldPanel({ def, field: f, index, onChange, onRename, o
         <Row label="한국어 칸 이름 (원본 서식에 인쇄된 그대로)">
           <Text value={f.koLabel} onChange={(v) => set('koLabel', v, `ko-${f.id}`)} />
         </Row>
-        <div className="grid grid-cols-3 gap-2">
-          <Row label="섹션">
-            <select className="admin-input-sm" value={f.section} onChange={(e) => set('section', e.target.value)}>
-              {!def.sections.some((s) => s.id === f.section) && <option value={f.section}>{f.section} (없음)</option>}
-              {def.sections.map((s) => <option key={s.id} value={s.id}>{s.label.ko || s.id}</option>)}
-            </select>
-          </Row>
+        <div className="grid grid-cols-2 gap-2">
           <Row label="쪽">
             <select className="admin-input-sm" value={f.page ?? 1} onChange={(e) => set('page', Number(e.target.value) > 1 ? Number(e.target.value) : undefined)}>
               {def.pages.map((_, i) => <option key={i} value={i + 1}>{i + 1}쪽</option>)}
