@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, MouseEvent, useEffect, useState } from 'react';
 import { CircleCheck, CircleDashed, Copy, FilePlus2, Pencil, Trash2 } from 'lucide-react';
 import { categories } from '../forms/categories';
 import { emptyDefinition } from '../forms/definition';
@@ -7,6 +7,16 @@ import { adminApi, AdminFormSummary, ApiError, errorText, Me } from './api';
 // 서식 목록 — 상태(게시·초안), 새로 만들기·복제·지우기
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+
+// 줄 아무 곳이나 누르면 편집 화면으로. 버튼·링크는 각자 동작하고, 글자를 끌어 고른 중이면 넘어가지 않는다.
+// Ctrl/⌘ 누른 채로 누르면 새 탭.
+function openRow(e: MouseEvent<HTMLTableRowElement>, id: string) {
+  if ((e.target as HTMLElement).closest('a, button, input, select, textarea')) return;
+  if (window.getSelection()?.toString()) return;
+  const href = `#/forms/${id}`;
+  if (e.metaKey || e.ctrlKey) window.open(href, '_blank', 'noopener');
+  else location.hash = href;
+}
 
 export default function FormListPage({ me, onAuthLost }: { me: Me; onAuthLost: () => void }) {
   const [forms, setForms] = useState<AdminFormSummary[] | null>(null);
@@ -56,7 +66,7 @@ export default function FormListPage({ me, onAuthLost }: { me: Me; onAuthLost: (
           </thead>
           <tbody>
             {forms?.map((f) => (
-              <tr key={f.id} className="border-t border-gray-100 hover:bg-gray-50">
+              <tr key={f.id} onClick={(e) => openRow(e, f.id)} className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer">
                 <td className="px-3 py-2 tabular-nums">{f.formNo}</td>
                 <td className="px-3 py-2">
                   <a href={`#/forms/${f.id}`} className="font-bold hover:underline">{f.title.ko || '(제목 없음)'}</a>
