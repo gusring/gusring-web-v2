@@ -177,7 +177,14 @@
     @apply h-7 w-7 rounded-md inline-flex items-center justify-center hover:bg-gray-100 disabled:opacity-30;
   }
   .admin-tool {
-    @apply h-8 px-2 rounded-lg inline-flex items-center gap-1 text-[12px] font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-30;
+    @apply h-8 px-2 rounded-lg inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-30;
+  }
+  /* 창이 좁으면 보조 버튼은 아이콘만 (이름은 마우스를 올리면 title로) */
+  @media (max-width: 1365px) {
+    .admin-tool-label { @apply sr-only; }
+  }
+  @media (max-width: 1099px) {
+    .admin-tool-label-sm { @apply sr-only; }
   }
   .admin-tool.on {
     @apply bg-gray-900 text-white hover:bg-gray-900;
