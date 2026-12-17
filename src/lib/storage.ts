@@ -7,7 +7,7 @@
 type StoreGetter = () => Storage;
 
 /** 설정용 (오래 유지) */
-export const persistent: StoreGetter = () => window.localStorage;
+const persistent: StoreGetter = () => window.localStorage;
 /** 입력값용 (탭을 닫으면 지워짐) */
 export const tabOnly: StoreGetter = () => window.sessionStorage;
 

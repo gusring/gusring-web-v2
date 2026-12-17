@@ -25,7 +25,7 @@ const measure = (text: string, size: number) => {
 };
 
 /** 칸 너비에 맞게 글자 크기를 줄인다 */
-export const fitSize = (text: string, box: Box) => {
+const fitSize = (text: string, box: Box) => {
   let size = Math.min(BASE_SIZE, box.h * 0.68);
   while (size > MIN_SIZE && measure(text, size) > box.w - 4) size -= 0.5;
   return size;
@@ -166,7 +166,7 @@ const HANGUL_ONLY = /^[\s가-힣ㄱ-ㅎㅏ-ㅣ]*$/;
 const HAS_HANGUL = /[가-힣]/;
 const HAS_LETTER = /\p{L}/u;
 
-export type PartWarning = 'hangul' | 'korean';
+type PartWarning = 'hangul' | 'korean';
 
 export function partWarning(part: Part, v: string | undefined): PartWarning | null {
   const s = v?.trim();

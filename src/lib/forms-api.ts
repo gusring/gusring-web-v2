@@ -5,7 +5,7 @@ import { toFormDef } from '../forms/definition';
 import { CategoryKey, FormDef, FormDefinition, L, Values } from '../forms/types';
 
 /** 로컬 서버에 붙일 때: VITE_GUSRING_API (이용 기록과 같은 서버) */
-export const API_BASE = (import.meta.env.VITE_GUSRING_API || 'https://api.gusring.kro.kr').replace(/\/+$/, '');
+const API_BASE = (import.meta.env.VITE_GUSRING_API || 'https://api.gusring.kro.kr').replace(/\/+$/, '');
 
 /** 목록 항목 */
 export interface FormSummary {
@@ -42,7 +42,7 @@ export async function readApi<T>(res: Response): Promise<T> {
   throw new ApiError(res.status, `HTTP_${res.status}`, '응답을 읽을 수 없습니다.');
 }
 
-export const formImageUrl = (imageId: string) => `${API_BASE}/api/v1/form-images/${encodeURIComponent(imageId)}`;
+const formImageUrl = (imageId: string) => `${API_BASE}/api/v1/form-images/${encodeURIComponent(imageId)}`;
 
 /** 목록은 화면을 오가도 다시 받지 않도록 한 번 받은 것을 쓴다 (실패하면 다음에 다시) */
 let listPromise: Promise<FormSummary[]> | null = null;
@@ -53,7 +53,7 @@ export function fetchFormList(): Promise<FormSummary[]> {
 }
 
 /** 정의 → 작성 화면에 넘길 것 */
-export const entryFrom = (key: string, formNo: number, def: FormDefinition): { entry: FormEntry; form: FormDef } => ({
+const entryFrom = (key: string, formNo: number, def: FormDefinition): { entry: FormEntry; form: FormDef } => ({
   entry: { key, formNo, title: def.title, ...(def.preset && { preset: def.preset }) },
   form: toFormDef(key, def, formImageUrl),
 });

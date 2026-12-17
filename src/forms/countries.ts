@@ -1,6 +1,6 @@
 import { L } from './types';
 
-export interface Country {
+interface Country {
   code: string;
   /** 서식에 들어가는 한국어 국가명 */
   ko: string;
