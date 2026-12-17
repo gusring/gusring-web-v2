@@ -4,7 +4,7 @@
 import { Box, FieldDef, L } from '../../forms/types';
 import { defaultInput, emptyL, inner, split } from './geometry';
 
-export interface FieldTemplate {
+interface FieldTemplate {
   key: string;
   /** 메뉴에 보일 이름 */
   name: string;

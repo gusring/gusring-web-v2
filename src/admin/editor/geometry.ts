@@ -17,7 +17,7 @@ export const sameTarget = (a?: Target | null, b?: Target | null) =>
   !!a && !!b && a.kind === b.kind && (a.kind !== 'slot' || a.slot === (b as { slot: string }).slot) && (a.kind !== 'mark' || a.option === (b as { option: string }).option);
 
 /** 값 상자 하나 (이름표 + 상자) */
-export interface Slot {
+interface Slot {
   id: string;
   label: string;
   box: Box;
@@ -73,7 +73,7 @@ const moveBox = (b: Box, dx: number, dy: number): Box => ({ ...b, x: b.x + dx, y
 const movePt = (p: Point, dx: number, dy: number): Point => ({ x: p.x + dx, y: p.y + dy });
 
 /** 칸 전체(영역·값 상자·○✓·번호)를 같이 옮긴다 */
-export function moveField(f: FieldDef, dx: number, dy: number): FieldDef {
+function moveField(f: FieldDef, dx: number, dy: number): FieldDef {
   let input = f.input;
   for (const s of slotsOf(input)) input = setSlot(input, s.id, moveBox(s.box, dx, dy));
   for (const o of marksOf(input)) input = setMark(input, o.value, movePt(o.mark, dx, dy));

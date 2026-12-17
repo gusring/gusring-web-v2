@@ -1,7 +1,7 @@
-// 가짜 입력값 — 관리 화면 미리보기(글자 크기·줄바꿈 확인)와 개발 확인(dev-check)에서 쓴다.
+// 가짜 입력값 — 관리 화면 미리보기에서 글자 크기·줄바꿈을 확인할 때 쓴다.
 // 칸마다 가장 긴 쪽의 값을 넣어, 실제로 넘칠 수 있는지 보이게 한다.
 
-import { FieldDef, FieldValue, FormDef, Part, Values } from './types';
+import { FieldDef, FieldValue, Part } from './types';
 
 const LONG_ADDRESS = '서울특별시 금천구 시흥대로73길 70 금천구청 별관 101동 1203호';
 
@@ -44,5 +44,3 @@ export function fakeValue(f: FieldDef): FieldValue {
       return { front: '901231', back: '5123456' };
   }
 }
-
-export const fakeValues = (form: Pick<FormDef, 'fields'>): Values => Object.fromEntries(form.fields.map((f) => [f.id, fakeValue(f)]));
