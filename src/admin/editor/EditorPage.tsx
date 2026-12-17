@@ -320,16 +320,16 @@ export default function EditorPage({ id, me, onAuthLost, setLeaveGuard }: { id: 
     <div className="flex-1 flex flex-col min-h-0">
       {/* 도구 줄 */}
       <div className="shrink-0 bg-white border-b border-gray-200 px-3 h-12 flex items-center gap-1.5 text-[13px]">
-        <a href="#/" className="text-sub hover:text-gray-900 mr-1">← 목록</a>
-        <strong className="truncate max-w-[220px]">{def.title.ko || doc.key}</strong>
-        <span className="text-[11px] text-hint">{doc.formNo}번 · {loaded.publishedVersion ? `게시 v${loaded.publishedVersion}` : '게시 전'}</span>
-        <span className={`text-[11px] font-bold ${dirty ? 'text-amber-700' : 'text-green-700'}`}>{dirty ? '저장 안 됨' : '저장됨'}</span>
+        <a href="#/" className="text-sub hover:text-gray-900 mr-1 shrink-0 whitespace-nowrap">← 목록</a>
+        <strong className="truncate max-w-[220px] min-w-[4em]">{def.title.ko || doc.key}</strong>
+        <span className="admin-tool-label-sm text-[11px] text-hint shrink-0 whitespace-nowrap">{doc.formNo}번 · {loaded.publishedVersion ? `게시 v${loaded.publishedVersion}` : '게시 전'}</span>
+        <span className={`text-[11px] font-bold shrink-0 whitespace-nowrap ${dirty ? 'text-amber-700' : 'text-green-700'}`}>{dirty ? '저장 안 됨' : '저장됨'}</span>
 
         <div className="mx-2 h-6 w-px bg-gray-200" />
         <button title="고르기 (Esc)" onClick={() => setTool({ type: 'select' })} className={`admin-tool ${tool.type === 'select' ? 'on' : ''}`}><MousePointer2 size={15} /></button>
         <div className="relative">
           <button title="새 칸 — 칸 틀을 고른 뒤 서식 위에 끌기 (N: 빈 글자 칸)" onClick={() => setTemplatesOpen((o) => !o)} className={`admin-tool ${tool.type === 'newField' || templatesOpen ? 'on' : ''}`} disabled={!def.pages.length}>
-            <SquarePlus size={15} /> 새 칸 <ChevronDown size={13} />
+            <SquarePlus size={15} /><span className="admin-tool-label-sm">새 칸</span><ChevronDown size={13} />
           </button>
           {templatesOpen && (
             <>
@@ -356,16 +356,16 @@ export default function EditorPage({ id, me, onAuthLost, setLeaveGuard }: { id: 
         <button title="축소" onClick={() => setZoom((z) => Math.max(0.2, +(z / 1.2).toFixed(2)))} className="admin-tool"><Minus size={15} /></button>
         <button title="쪽 폭에 맞추기" onClick={fit} className="admin-tool tabular-nums w-14">{Math.round(zoom * 100)}%</button>
         <button title="확대" onClick={() => setZoom((z) => Math.min(4, +(z * 1.2).toFixed(2)))} className="admin-tool"><Plus size={15} /></button>
-        <button title="가짜 값으로 글자 크기 미리보기" onClick={() => setPreview((p) => !p)} className={`admin-tool ${preview ? 'on' : ''}`}>{preview ? <Eye size={15} /> : <EyeOff size={15} />} 값 미리보기</button>
+        <button title="가짜 값으로 글자 크기 미리보기" onClick={() => setPreview((p) => !p)} className={`admin-tool ${preview ? 'on' : ''}`}>{preview ? <Eye size={15} /> : <EyeOff size={15} />}<span className="admin-tool-label">값 미리보기</span></button>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <button onClick={toggleAdvanced} className={`admin-tool ${advanced ? 'on' : ''}`} title="칸 id·좌표·내부 값 같은 개발자용 항목까지 보이기"><SlidersHorizontal size={15} /> 고급</button>
-          <button onClick={() => setImportOpen(true)} className="admin-tool" title="다른 서식의 칸 가져오기"><FileDown size={15} /> 칸 가져오기</button>
-          <button onClick={() => setUserPreview('ko')} className="admin-tool" title="이용자 화면으로 입력해 보기"><Smartphone size={15} /> 이용자 화면</button>
-          <button onClick={() => setPanel(panel === 'versions' ? 'problems' : 'versions')} className={`admin-tool ${panel === 'versions' ? 'on' : ''}`}><History size={15} /> 이력</button>
-          <button onClick={() => void save()} disabled={busy || !dirty} className="h-8 px-3 rounded-lg bg-gray-900 text-white font-bold inline-flex items-center gap-1 disabled:opacity-40"><Save size={14} /> 저장</button>
+          <button onClick={toggleAdvanced} className={`admin-tool ${advanced ? 'on' : ''}`} title="칸 id·좌표·내부 값 같은 개발자용 항목까지 보이기"><SlidersHorizontal size={15} /><span className="admin-tool-label">고급</span></button>
+          <button onClick={() => setImportOpen(true)} className="admin-tool" title="다른 서식의 칸 가져오기"><FileDown size={15} /><span className="admin-tool-label">칸 가져오기</span></button>
+          <button onClick={() => setUserPreview('ko')} className="admin-tool" title="이용자 화면으로 입력해 보기"><Smartphone size={15} /><span className="admin-tool-label">이용자 화면</span></button>
+          <button onClick={() => setPanel(panel === 'versions' ? 'problems' : 'versions')} className={`admin-tool ${panel === 'versions' ? 'on' : ''}`} title="게시 이력"><History size={15} /><span className="admin-tool-label">이력</span></button>
+          <button onClick={() => void save()} disabled={busy || !dirty} className="h-8 px-3 rounded-lg bg-gray-900 text-white font-bold inline-flex shrink-0 whitespace-nowrap items-center gap-1 disabled:opacity-40"><Save size={14} /> 저장</button>
           {me.role === 'manager' && (
-            <button onClick={() => void publish()} disabled={busy} className="h-8 px-3 rounded-lg bg-brand text-brand-950 font-black inline-flex items-center gap-1 disabled:opacity-40"><Send size={14} /> 게시</button>
+            <button onClick={() => void publish()} disabled={busy} className="h-8 px-3 rounded-lg bg-brand text-brand-950 font-black inline-flex shrink-0 whitespace-nowrap items-center gap-1 disabled:opacity-40"><Send size={14} /> 게시</button>
           )}
         </div>
       </div>
