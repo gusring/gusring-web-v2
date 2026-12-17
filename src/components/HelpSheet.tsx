@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileCheck2, Menu, PenLine, Pointer, Printer, X } from 'lucide-react';
 import { Lang } from '../forms/types';
 import { tr, UI } from '../i18n';
@@ -88,6 +88,22 @@ function PictureFinish({ lang }: { lang: Lang }) {
 
 export default function HelpSheet({ lang, onClose }: Props) {
   const [step, setStep] = useState(0);
+  const mainButton = useRef<HTMLButtonElement>(null);
+
+  // 열리면 「다음」 버튼으로 초점을 옮기고, Esc로 닫는다. 닫히면 초점을 ? 버튼으로 돌려준다.
+  // onClose는 부모가 매번 새로 만들 수 있어 ref로 둔다 (열릴 때 한 번만 초점을 옮기도록)
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    mainButton.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, []);
   const steps = [
     { title: UI.help1Title, body: tr(UI.intro, lang), picture: <PictureNumbers /> },
     {
@@ -103,7 +119,7 @@ export default function HelpSheet({ lang, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:items-center" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div className="absolute inset-0 bg-black/40 animate-fade-in" onClick={onClose} />
-      <section className="relative w-full sm:max-w-md bg-white rounded-t-[28px] shadow-sheet animate-sheet-up flex flex-col">
+      <section className="relative w-full sm:max-w-md max-h-[100dvh] overflow-y-auto bg-white rounded-t-[28px] shadow-sheet animate-sheet-up flex flex-col">
         <header className="flex items-center justify-between px-5 pt-4">
           <span className="text-[13px] font-bold text-sub">{tr(UI.help, lang)}</span>
           <button onClick={onClose} className="w-8 h-8 rounded-full bg-line flex items-center justify-center text-sub" aria-label={tr(UI.close, lang)}>
@@ -113,12 +129,14 @@ export default function HelpSheet({ lang, onClose }: Props) {
 
         {/* 그림 + 설명 (장마다 key를 바꿔 넘길 때 살짝 움직이게) */}
         <div key={step} className="px-6 pt-3 animate-slide-right">
-          <div className="h-[200px] rounded-3xl bg-gray-100 flex items-center justify-center">{s.picture}</div>
+          {/* 가로 화면처럼 낮은 화면에서는 그림을 줄인다 */}
+          <div className="h-[min(200px,32dvh)] overflow-hidden rounded-3xl bg-gray-100 flex items-center justify-center">{s.picture}</div>
           <h2 id="help-title" className="mt-5 font-black text-[19px] text-gusring-text">
             <span className="text-brand-700 mr-1.5">{step + 1}.</span>
             {tr(s.title, lang)}
           </h2>
-          <p className="mt-2 text-[14px] leading-relaxed text-gray-700 min-h-[4.5em]">{s.body}</p>
+          {/* 4줄 높이를 늘 잡아 두어 장을 넘길 때 창 높이가 바뀌지 않게 한다 */}
+          <p className="mt-2 text-[14px] leading-relaxed text-gray-700 min-h-[6.5em]">{s.body}</p>
         </div>
 
         {/* 몇 번째 장인지 */}
@@ -140,6 +158,7 @@ export default function HelpSheet({ lang, onClose }: Props) {
             </button>
           )}
           <button
+            ref={mainButton}
             onClick={() => (last ? onClose() : setStep(step + 1))}
             className="flex-1 h-12 rounded-2xl bg-brand text-brand-950 font-black text-[15px] active:scale-[0.97] transition"
           >
