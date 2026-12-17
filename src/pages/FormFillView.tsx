@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, FileCheck2, Menu, Minus, Plus, RotateCcw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleHelp, Eye, EyeOff, FileCheck2, Menu, Minus, Plus, RotateCcw } from 'lucide-react';
 import FieldListSheet from '../components/FieldListSheet';
 import FieldSheet from '../components/FieldSheet';
+import HelpSheet from '../components/HelpSheet';
 import FormSvg, { fieldCrop, pageOf } from '../components/FormSvg';
 import OutputModal from '../components/OutputModal';
 import { isFilled } from '../forms/render';
@@ -11,8 +12,6 @@ import { FormEntry } from '../lib/forms-api';
 import { flush, track } from '../lib/analytics';
 import { load, remove, save, tabOnly, valuesKey } from '../lib/storage';
 import Header from './Header';
-
-const TIP_KEY = 'gusring.tipClosed';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -47,7 +46,7 @@ export default function FormFillView({ entry, form, lang, onBack, onLanding, onM
   const [page, setPage] = useState(0);
   const pg = form.pages[page] ?? form.pages[0];
   const multiPage = form.pages.length > 1;
-  const [tipOpen, setTipOpen] = useState(() => !load<boolean>(TIP_KEY, false));
+  const [helpOpen, setHelpOpen] = useState(false);
   const [, setFontTick] = useState(0);
   /** 열려 있는 바텀시트 높이 (px) */
   const [sheetH, setSheetH] = useState(0);
@@ -279,6 +278,10 @@ export default function FormFillView({ entry, form, lang, onBack, onLanding, onM
           <button onClick={() => setListOpen(true)} className="h-10 w-10 rounded-xl text-gusring-text flex items-center justify-center active:bg-line transition" aria-label={tr(UI.allFields, lang)}>
             <Menu size={20} />
           </button>
+          {/* 사용 방법 — 예전 화면 위 안내 띠를 대신한다 */}
+          <button onClick={() => setHelpOpen(true)} className="h-10 w-10 rounded-xl text-gusring-text flex items-center justify-center active:bg-line transition" aria-label={tr(UI.help, lang)}>
+            <CircleHelp size={20} />
+          </button>
           <button
             onClick={() => goto(cursor - 1)}
             disabled={cursor <= 0}
@@ -315,19 +318,6 @@ export default function FormFillView({ entry, form, lang, onBack, onLanding, onM
               />
             </div>
           </div>
-
-          {tipOpen && !activeField && (
-            <div className="absolute top-3 inset-x-3 flex gap-2 items-start p-3 rounded-2xl bg-gray-900/90 text-white shadow-lg animate-fade-in">
-              <p className="flex-1 text-[13px] leading-relaxed font-medium">{tr(UI.intro, lang)}</p>
-              <button
-                onClick={() => { setTipOpen(false); save(TIP_KEY, true); }}
-                className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0"
-                aria-label={tr(UI.close, lang)}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
 
           {/* 쪽 전환 (여러 쪽 서식만) */}
           {multiPage && !activeField && (
@@ -391,6 +381,8 @@ export default function FormFillView({ entry, form, lang, onBack, onLanding, onM
             onHeight={setSheetH}
           />
         )}
+
+        {helpOpen && <HelpSheet lang={lang} onClose={() => setHelpOpen(false)} />}
 
         {listOpen && <FieldListSheet form={form} values={values} lang={lang} onSelect={openField} onClose={() => setListOpen(false)} />}
 
